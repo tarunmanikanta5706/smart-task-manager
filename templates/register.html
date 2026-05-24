@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Register — SmartTask{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">⚡ SmartTask</div>
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-sub">Start managing your tasks smarter</p>
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="register-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter username" required autocomplete="username" />
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter email" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Create password" required autocomplete="new-password" />
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" required autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn-primary full-width" id="register-submit-btn">Create Account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign In</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SmartTask{% endblock %}
+{% block content %}
+<div class="dashboard">
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card total">
+      <div class="stat-icon">📋</div>
+      <div class="stat-info"><span class="stat-num">{{ stats.total }}</span><span class="stat-label">Total Tasks</span></div>
+    </div>
+    <div class="stat-card pending">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-info"><span class="stat-num">{{ stats.pending }}</span><span class="stat-label">Pending</span></div>
+    </div>
+    <div class="stat-card inprogress">
+      <div class="stat-icon">🔄</div>
+      <div class="stat-info"><span class="stat-num">{{ stats.in_progress }}</span><span class="stat-label">In Progress</span></div>
+    </div>
+    <div class="stat-card done">
+      <div class="stat-icon">✅</div>
+      <div class="stat-info"><span class="stat-num">{{ stats.done }}</span><span class="stat-label">Completed</span></div>
+    </div>
+    <div class="stat-card high">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-info"><span class="stat-num">{{ stats.high }}</span><span class="stat-label">High Priority</span></div>
+    </div>
+  </div>
+
+  <div class="dashboard-body">
+
+    <!-- Add Task Panel -->
+    <div class="add-panel">
+      <h2 class="panel-title">➕ Add New Task</h2>
+      <form method="POST" action="{{ url_for('add_task') }}" id="add-task-form">
+        <div class="form-group">
+          <label for="task-title">Task Title *</label>
+          <input type="text" id="task-title" name="title" placeholder="What needs to be done?" required />
+        </div>
+        <div class="form-group">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" name="description" placeholder="Add details..." rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority" name="priority">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-category">Category</label>
+            <input type="text" id="task-category" name="category" placeholder="e.g. Work, Study" value="General" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="task-due">Due Date</label>
+          <input type="date" id="task-due" name="due_date" />
+        </div>
+        <button type="submit" class="btn-primary full-width" id="add-task-btn">Add Task</button>
+      </form>
+    </div>
+
+    <!-- Tasks List Panel -->
+    <div class="tasks-panel">
+      <div class="tasks-header">
+        <h2 class="panel-title">📋 My Tasks</h2>
+        <!-- Filters -->
+        <form method="GET" action="{{ url_for('dashboard') }}" class="filter-form" id="filter-form">
+          <select name="status" onchange="this.form.submit()" id="filter-status">
+            <option value="all" {% if filter_status=='all' %}selected{% endif %}>All Status</option>
+            <option value="pending" {% if filter_status=='pending' %}selected{% endif %}>Pending</option>
+            <option value="in-progress" {% if filter_status=='in-progress' %}selected{% endif %}>In Progress</option>
+            <option value="done" {% if filter_status=='done' %}selected{% endif %}>Done</option>
+          </select>
+          <select name="priority" onchange="this.form.submit()" id="filter-priority">
+            <option value="all" {% if filter_priority=='all' %}selected{% endif %}>All Priority</option>
+            <option value="high" {% if filter_priority=='high' %}selected{% endif %}>High</option>
+            <option value="medium" {% if filter_priority=='medium' %}selected{% endif %}>Medium</option>
+            <option value="low" {% if filter_priority=='low' %}selected{% endif %}>Low</option>
+          </select>
+        </form>
+      </div>
+
+      <div class="task-list" id="task-list">
+        {% if tasks %}
+          {% for task in tasks %}
+          <div class="task-item priority-{{ task.priority }} status-{{ task.status }}" id="task-{{ task.id }}">
+            <div class="task-left">
+              <div class="task-badges">
+                <span class="badge priority-badge-{{ task.priority }}">{{ task.priority|upper }}</span>
+                <span class="badge status-badge-{{ task.status }}">{{ task.status|replace('-', ' ')|upper }}</span>
+                <span class="badge cat-badge">{{ task.category }}</span>
+              </div>
+              <h3 class="task-title {% if task.status == 'done' %}strikethrough{% endif %}">{{ task.title }}</h3>
+              {% if task.description %}<p class="task-desc">{{ task.description }}</p>{% endif %}
+              {% if task.due_date %}<p class="task-due">📅 Due: {{ task.due_date }}</p>{% endif %}
+            </div>
+            <div class="task-actions">
+              {% if task.status != 'in-progress' %}
+              <a href="{{ url_for('change_status', task_id=task.id, status='in-progress') }}" class="btn-action blue" title="Mark In Progress">🔄</a>
+              {% endif %}
+              {% if task.status != 'done' %}
+              <a href="{{ url_for('change_status', task_id=task.id, status='done') }}" class="btn-action green" title="Mark Done">✅</a>
+              {% endif %}
+              {% if task.status != 'pending' %}
+              <a href="{{ url_for('change_status', task_id=task.id, status='pending') }}" class="btn-action yellow" title="Reset to Pending">⏳</a>
+              {% endif %}
+              <button class="btn-action orange" onclick="openEdit({{ task.id }}, '{{ task.title|e }}', '{{ task.description|e }}', '{{ task.priority }}', '{{ task.category|e }}', '{{ task.status }}', '{{ task.due_date }}')" title="Edit">✏️</button>
+              <a href="{{ url_for('delete_task', task_id=task.id) }}" class="btn-action red" onclick="return confirm('Delete this task?')" title="Delete">🗑️</a>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No tasks yet. Add one above!</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Edit Task</h3>
+      <button onclick="closeEdit()" class="modal-close" id="close-edit-modal">✕</button>
+    </div>
+    <form method="POST" id="edit-form">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="title" id="edit-title" required />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" id="edit-desc" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Priority</label>
+          <select name="priority" id="edit-priority">
+            <option value="low">🟢 Low</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" name="category" id="edit-category" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status" id="edit-status">
+            <option value="pending">⏳ Pending</option>
+            <option value="in-progress">🔄 In Progress</option>
+            <option value="done">✅ Done</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" name="due_date" id="edit-due" />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary full-width" id="save-edit-btn">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

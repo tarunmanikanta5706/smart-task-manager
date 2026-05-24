@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}SmartTask — Organize Your Life{% endblock %}
+{% block content %}
+<div class="landing">
+    <div class="landing-glow"></div>
+    <div class="landing-content">
+        <div class="landing-badge">✨ Full-Stack Task Manager</div>
+        <h1 class="landing-title">Get Things Done<br/><span class="gradient-text">Smarter & Faster</span></h1>
+        <p class="landing-sub">A powerful task manager with priorities, categories,<br/>and real-time progress tracking — built with Python & SQL.</p>
+        <div class="landing-actions">
+            <a href="{{ url_for('register') }}" class="btn-primary" id="get-started-btn">Get Started Free</a>
+            <a href="{{ url_for('login') }}" class="btn-secondary" id="sign-in-btn">Sign In</a>
+        </div>
+        <div class="landing-features">
+            <div class="feature-pill">🔐 Secure Auth</div>
+            <div class="feature-pill">📊 Progress Stats</div>
+            <div class="feature-pill">🎯 Priority Levels</div>
+            <div class="feature-pill">🗂️ Categories</div>
+        </div>
+    </div>
+    <div class="landing-visual">
+        <div class="mock-card">
+            <div class="mock-header">
+                <div class="mock-dot red"></div>
+                <div class="mock-dot yellow"></div>
+                <div class="mock-dot green"></div>
+            </div>
+            <div class="mock-tasks">
+                <div class="mock-task done"><span class="mock-check">✓</span> Build Login System</div>
+                <div class="mock-task high"><span class="mock-badge high">High</span> Deploy Flask App</div>
+                <div class="mock-task medium"><span class="mock-badge med">Med</span> Write Documentation</div>
+                <div class="mock-task low"><span class="mock-badge low">Low</span> Add Dark Mode</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
